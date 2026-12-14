@@ -45,6 +45,110 @@ decompress(){
 }
 
 
+# Create tarball and verify that all files are there
+# Usage: tarbal_create_and_verify [source_dir] [batch_size] [delete_after]
+# Example: tarball_create_and_verify /path/to/files 10000 true
+function create_and_verify_tarballs() {
+    local source_dir="${1:-.}"
+    local batch_size="${2:-10000}"
+    local delete_after="${3:-false}"
+
+
+    echo "Starting to run..."
+
+    # Step 0: Validate source_dir exists
+    if [[ ! -d "$source_dir" ]]; then
+        echo " Error: Directory '$source_dir' does not exist." >&2
+        return 1
+    fi
+
+    # Step 1: Create filelist INSIDE source_dir
+    local filelist_name="filelist.txt"
+    local filelist="../${filelist_name}"
+    
+    cd "$source_dir"
+
+    (find . -type f | sort > "${filelist}") || {
+        echo "Failed to generate file list ${filelist}." >&2
+        return 1
+    }
+
+    local nfiles=$(wc -l $filelist)
+    echo "Number of files : ${nfiles}"
+
+    cd ../
+
+    # Step 2: Split into batches INSIDE source_dir
+    echo "Separating into batches with size ${batch_size}"
+    (split -l "$batch_size" -d -a 3 "${filelist_name}" "batch_") || {
+        echo " Failed to split files into batches." >&2
+        return 1
+    }
+    echo "Done"
+    
+    local batch_count=$(find . -maxdepth 1 -type f -name "batch*" | wc -l)
+    echo "Number of batches: ${batch_count}"
+
+    if [[ $batch_count -eq 1 ]]; then
+        echo "Now we create a tarball of the complete ${source_dir} folder"
+
+        local archive_name="${source_dir}.tar.gz"
+
+        tar -czf "${archive_name}" $source_dir
+        
+
+        if diff <(sort "batch_000" | sed "s/^\./${source_dir}/") <(tar -tzf "${archive_name}" | sort | grep -v "/$"); then
+            echo " $archive_name verified."
+            if [[ "$delete_after" == "true" ]]; then
+                # Delete originals (handle paths with spaces)
+                echo "Removing folder with batches inside and only keeping the tarball."
+                rm -rf "$source_dir"
+            fi
+        else
+            echo " $archive_name verification failed!"
+        fi
+        rm batch_000
+
+    else
+        # Step 3: Process each batch
+        for batch in "batch_"*; do
+            
+            local batch_name=$(basename "$batch")        
+            local archive_name="${batch_name}.tar.gz"
+
+            # Create tarball from batch
+            echo "Creating $archive_name..."
+            (cd "$source_dir" && tar -czf "${archive_name}" -T "../${batch_name}" && cd ../) || {
+                echo " Failed to create $archive_name (skipping)." >&2
+                continue
+            }
+
+            # Verify archive contents
+            if diff <(sort "$batch") <(tar -tzf "${source_dir}/${archive_name}" | sort); then
+                echo " $archive_name verified."
+                if [[ "$delete_after" == "true" ]]; then
+                    # Delete originals (handle paths with spaces)
+                    while IFS= read -r -d $'\n' file; do
+                        rm -f "${source_dir}/${file}"
+                    done < "$batch"
+                fi
+            else
+                echo " $archive_name verification failed!"
+            fi
+
+            rm "$batch"
+        done
+    fi
+
+    # Final cleanup
+    rm "filelist.txt"
+    echo "Done. All files processed inside: ${source_dir}/"
+    echo "Archives: ${source_dir}/batch_*.tar.gz"
+    echo "Temporary files cleaned up."
+}
+
+
+
 function extract {
  if [ -z "$1" ]; then
     # Display usage if no parameters given
@@ -89,7 +193,7 @@ lxpdl(){
 
     if [[ ! -z "$lxplus_file" ]]; then
         echo Downloading file ${lxplus_file}
-        scp fsili@lxplus9.cern.ch:${lxplus_file} . 
+        scp fsili@lxplus.cern.ch:${lxplus_file} . 
     else
         echo "Input and output not set.";
         echo "Usage: lxpdldl <input_file>"
@@ -139,7 +243,7 @@ lxp(){
    if [[ ! -z "$server" ]]; then
        ssh ${user}@lxplus${server}.cern.ch
    else
-       ssh ${user}@lxplus9.cern.ch
+       ssh ${user}@lxplus.cern.ch
    fi 
 }
 
@@ -153,12 +257,18 @@ iflp(){
 
 # Get a list of last lxplus sessions
 llxp(){
-    ssh fsili@lxplus9.cern.ch "tail .lasthost.log"
+    ssh fsili@lxplus.cern.ch "tail .lasthost.log"
 }
 
 
 
-
+# ktmux(){
+#     if [[ -z "$1" ]]; then #if no argument passed
+#         k5reauth -f -i 3600 -p fsili -k ~/private/fsili.keytab -- tmux new-session
+#     else #pass the argument as the tmux session name
+#         k5reauth -f -i 3600 -p fsili -k ~/private/fsili.keytab -- tmux new-session -s $1
+#     fi
+# }
 
 
 

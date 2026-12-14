@@ -2,17 +2,12 @@
 # zsh aliases
 
 # ls
-
-if ! type exa &> /dev/null; then
-    alias ll='ls -lh --group-directories-first --color=auto'
-    alias la='ls -lha --group-directories-first --color=auto'
-    alias l1='ls -1 --group-directories-first --color=auto '
-else
-    alias ll='exa -lh --color=always --group-directories-first'
-    alias la='exa -lha --color=always --group-directories-first'
-    alias l1='exa -1 --color=always --group-directories-first'
-    alias lt='exa -aT --color=always --group-directories-first'
-fi
+alias l='exa -lh --color=always --group-directories-first'
+alias ll='exa -lh --color=always --group-directories-first'
+alias la='exa -lha --color=always --group-directories-first'
+alias al='exa -lha --color=always --group-directories-first'
+alias l1='exa -1 --color=always --group-directories-first'
+alias lt='exa -aT --color=always --group-directories-first'
 
 # root
 alias root='root -l'
@@ -24,11 +19,12 @@ alias cl="clear"
 alias cla="clear; la"
 
 # git
-alias ga="git add ."
+alias gaa="git add ."
 alias gs="git status"
-alias gc="git commit -m"
+alias gc="git commit"
 alias gi="git init"
 alias gp="git push -u"
+alias gco="git checkout"
 
 
 # tar
@@ -38,11 +34,21 @@ alias tare="tar -xzvf"
 # tmux
 alias tm="tmux"
 alias tma="tmux a -t"
-alias tmn="tmux new -s"
+#alias tmn="ktmux"
+alias tmn="tmux new-session -s"
 
 
 
+# setup scripts alias
+alias ss="source setup.sh"
 
+
+# setup for samples
+alias ssamples="source setsamples.sh"
+
+
+# coloured cat
+alias ccat="bat -pp"
 
 # vim
 alias vi="vim"
@@ -53,21 +59,68 @@ alias 'cd..'='cd_up'
 
 # condor aliases
 alias cs="condor_submit"
+alias csd="condor_submit_dag"
+alias csdn="condor_submit_dag -dont_suppress_notification"
 alias cq="condor_q -nobatch"
+alias cqb="condor_q"
+alias cqd="condor_q -dag"
 alias cw="watch condor_q -nobatch"
+alias cwb="watch condor_q"
 alias cr="condor_rm"
 
 
 
 
+# EXOTICS
+export dln2="/eos/home-f/fsili/code/remote/EXOTICS/LPX/DileptonResonance/ntuple_code/LJNtupleMaker"
+export dlan2="/eos/home-f/fsili/code/local/EXOTICS/LPX/DileptonResonances/documentation/ANA-EXOT-2025-09-INT1"
+export dla2="$HOME/private/work/code/EXOTICS/LPX/DileptonResonances/resonanceanalysis"
+export dlao2="$HOME/EOS-cloud/code/local/EXOTICS/LPX/DileptonResonances/resonanceanalysis/run/results"
+export dlae2="/eos/atlas/atlascerngroupdisk/phys-exotics/lpx/ANA-EXOT-2022-35_dileptonresonance"
+
+export dlan="/eos/home-f/fsili/code/local/EXOTICS/LPX/DileptonResonances/documentation/ANA-EXOT-2025-09-INT1"
+export dla="$HOME/private/work/code/EXOTICS/LPX/DileptonResonancesRun3/resonanceanalysis"
+export dlao="$HOME/EOS-cloud/code/local/EXOTICS/LPX/DileptonResonancesRun3/resonanceanalysis/run/results"
+export dlae="/eos/atlas/atlascerngroupdisk/phys-exotics/lpx/ANA-EXOT-2026-17_Zll/FullRun3/"
+
+# HIGP
+# bbyy BkgDecomposition
+export bdes="$HOME/private/work/code/HIGP/Photons/bbyy_fullRun3/HGamBackgroundStudies"
+export bdeso="/eos/home-f/fsili/code/local/HIGP/Photons/bbyy_fullRun3/BkgDecomposition"
 
 
-export pja="$HOME/EOS-cloud/code/local/Resonances/code/PJA/photonjetanalysis"
-export pjn="$HOME/EOS-cloud/code/remote/PhotonJetRes/PJN/ntuples/photonjetntuple"
+# EGamma
+export fft="$HOME/private/work/code/EGamma/PhotonID/FudgeFactorTool"
+export ffto="$HOME/EOS-cloud/code/local/EGamma/PhotonID/FudgeFactorTool/output/results"
+export pdis="$HOME/private/work/code/EGamma/PhotonID/PhotonsDistributions"
+export pmenu="$HOME/private/work/code/EGamma/PhotonID/PhotonIDMenuTester"
+export ptransf="$HOME/private/work/code/EGamma/PhotonID/TransformerPhotonID"
+export pnfc="/eos/home-f/fsili/code/local/EGamma/PhotonID/TransformerID/normalizingflow"
+export peff="$HOME/private/work/code/EGamma/PhotonID/EfficiencyCalculator"
+
+# Rad Z efficiencies for GNN Photon ID
+export rze="/eos/home-f/fsili/code/local/EGamma/PhotonID/TransformedID/radZ_efficiencies"
+
+# Common
 export jfp="$HOME/EOS-cloud/code/local/EWK-PhX/Code/JetFakingPh"
 
+# Athena
+export athena="/eos/home-f/fsili/code/local/general_code/athena/athena"
+
+# egamma photon samples
+export rz="/eos/atlas/atlascerngroupdisk/perf-egamma/photonID/NTUP_ZLLG"
+export sp="/eos/atlas/atlascerngroupdisk/perf-egamma/InclusivePhotons"
 
 
-# mamba environments
-alias map="mamba activate pyroot"
+# to initialize tmux if it is failiing
+alias tme="systemctl --user enable --now tmux.service"
+alias tmk="tmux kill-server"
+
+
+
+
+alias setupAthena="setupATLAS && asetup Athena,main,latest"
+alias setupGit="setupATLAS && lsetup git"
+alias setupLatex="export PATH=/cvmfs/sft.cern.ch/lcg/external/texlive/2023/bin/x86_64-linux:$PATH"
+
 

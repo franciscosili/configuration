@@ -5,14 +5,16 @@ if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
-# If you come from bash you might have to change your $PATH.
-# export PATH=$HOME/bin:/usr/local/bin:$PATH
-
 # Path to your oh-my-zsh installation.
-export ZSH="/home/fsili/.oh-my-zsh"
+export ZSH=$HOME/.config/.oh-my-zsh
 
-# Set default profile to not display my user in case I'm in the current machine
-export DEFAULT_USER="fsili"
+
+# If you come from bash you might have to change your $PATH.
+export PATH=$HOME/.local/bin:$HOME/.local/neovim/bin:$PATH
+#export PATH=$HOME/.local/bin:$HOME/.local/neovim/bin:$HOME/.local/tmux/bin:$PATH
+#export PATH=$HOME/.local/bin:$HOME/.local/neovim/bin:$HOME/.local/tmux/bin:$HOME/.local/zsh/zsh-5.9/bin:$PATH
+#export SHELL=`which zsh`
+#[ $ZSH_VERSION != "5.9" ] && exec "$SHELL" -l
 
 
 
@@ -85,19 +87,20 @@ ZSH_THEME="powerlevel10k/powerlevel10k"
 # Example format: plugins=(rails git textmate ruby lighthouse)
 # Add wisely, as too many plugins slow down shell startup.
 plugins=(
+    fzf
     git
     zsh-autosuggestions
     zsh-syntax-highlighting
+    zsh-sed-sub
 )
 
 source $ZSH/oh-my-zsh.sh
 
 # User configuration
 
-# export MANPATH="/usr/local/man:$MANPATH"
 
 # You may need to manually set your language environment
-# export LANG=en_US.UTF-8
+export LANG=en_US.UTF-8
 
 # Preferred editor for local and remote sessions
 # if [[ -n $SSH_CONNECTION ]]; then
@@ -119,37 +122,38 @@ source $ZSH/oh-my-zsh.sh
 # alias ohmyzsh="mate ~/.oh-my-zsh"
 
 
+# Autoload options
+# Replace string in current command before to be entered
+autoload replace-string
+zle -N replace-string
+zle -N replace-string-again
+bindkey '\eg' replace-string-again
+bindkey '\er' replace-string
 
 
-# export CONDA_BUILD_SYSROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX13.sdk
+
+bindkey '^b' history-search-backward
+bindkey '^n' history-search-forward
+
+setopt appendhistory
+setopt sharehistory
+setopt hist_ignore_space
+setopt hist_ignore_all_dups
+setopt hist_find_no_dups
+setopt hist_save_no_dups
 
 
-# >>> conda initialize >>>
-# !! Contents within this block are managed by 'conda init' !!
-__conda_setup="$('/home/fsili/miniforge3/bin/conda' 'shell.zsh' 'hook' 2> /dev/null)"
-if [ $? -eq 0 ]; then
-    eval "$__conda_setup"
-else
-    if [ -f "/home/fsili/miniforge3/etc/profile.d/conda.sh" ]; then
-        . "/home/fsili/miniforge3/etc/profile.d/conda.sh"
-    else
-        export PATH="/home/fsili/miniforge3/bin:$PATH"
-    fi
-fi
-unset __conda_setup
 
-if [ -f "/home/fsili/miniforge3/etc/profile.d/mamba.sh" ]; then
-    . "/home/fsili/miniforge3/etc/profile.d/mamba.sh"
-fi
-# <<< conda initialize <<<
-# mamba  activate pyroot
-
+LS_COLORS='rs=0:di=01;36:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:su=37;41:sg=30;43:ca=30;41:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.Z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.jpg=01;35:*.jpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.axv=01;35:*.anx=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.axa=00;36:*.oga=00;36:*.spx=00;36:*.xspf=00;36:*.py=00;33:*.cxx=00;31:*.C=00;31:*.cpp=00;31:*.root=00;91:';
+export LS_COLORS
 
 # <<< Functions >>>
 if [ -f ~/.zsh_functions ]; then
     . ~/.zsh_functions
 fi
-# <<< Functions >>>
+# <<< Functionss >>>
+
+
 
 # <<< Aliases >>>
 if [ -f ~/.zsh_alias ]; then
@@ -157,6 +161,10 @@ if [ -f ~/.zsh_alias ]; then
 fi
 # <<< Aliases >>>
 
+
+
+setopt autocd              # change directory just by typing its name
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=245'
 
 
 # Base16 Shell
@@ -168,7 +176,58 @@ BASE16_SHELL="$HOME/.config/base16-shell/"
 
 
 
-[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
+
+# H5 file completion
+if [ -f ~/EOS-cloud/local/_h5ls/_h5ls.sh ]; then
+    . ~/EOS-cloud/local/_h5ls/_h5ls.sh
+fi
+
+
+
+
+
+
+
+
+
+# Containers -----------------------------------
+if [[ ! -z ${APPTAINER_NAME+x} && $APPTAINER_NAME == "x86_64-centos7" ]]; then
+  export ATLAS_LOCAL_ROOT_BASE=/cvmfs/atlas.cern.ch/repo/ATLASLocalRootBase
+  source ${ATLAS_LOCAL_ROOT_BASE}/user/atlasLocalSetup.sh
+fi
+
+
+
+# To have persistent tmux sessions
+# systemctl --user start tmux.service
+
+# To have latest LATEX installation at hand
+# export PATH=/cvmfs/sft.cern.ch/lcg/external/texlive/2023/bin/x86_64-linux:$PATH
+
+
+
+# Remove old .zcoredump
+rm -rf ~/.zcompdump-lxplus*
+
+
+if [[ $(tail -1 ~/.lasthost.log) != $(hostname) ]]; then  
+       hostname  >> ~/.lasthost.log 
+fi
+
+
+
+# create environment variable with folder with several lxplus utils 
+export PATH=$PATH:/afs/cern.ch/user/f/fsili/private/utils/lxplus-scripts
+export PATH=$PATH:/afs/cern.ch/user/f/fsili/private/utils/lxplus-scripts/samples_status
+
+
+export PATH=$PATH:/afs/cern.ch/user/f/fsili/.cargo/bin
+
+
+
+export LD_LIBRARY_PATH=$HOME/.local/lib:$LD_LIBRARY_PATH
+export PKG_CONFIG_PATH=$HOME/.local/lib/pkgconfig:$PKG_CONFIG_PATH
+export MANPATH=$HOME/.local/share/man:$MANPATH
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
